@@ -1,0 +1,8 @@
+tolerance 2.0
+filetype xyz
+output box.xyz
+seed 1
+structure water.xyz
+  number 100
+  inside cube 0. 0. 0. 15.
+end structure

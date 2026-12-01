@@ -33,6 +33,11 @@ source:
       url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-macos-arm64.tar.gz
       sha256: 2c1e1b21ffc6ab22773af5b30da274dad3e2c40b1d5ac244ac3742de8ca73060
       target_directory: bundle
+  - if: win
+    then:
+      url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-windows-x86_64.zip
+      sha256: 368b2682924e399aa42d18976e285bff5fad284458a7001807f74fc7ca92247d
+      target_directory: bundle
   # the licenses of the bundled Julia runtime and of its libraries
   - url: https://raw.githubusercontent.com/JuliaLang/julia/v${{ julia_version }}/LICENSE.md
     sha256: 590d71f5c9696d9a93bdace9183cde676a617e841e0862f3b59f8c9f428cfe82
@@ -43,9 +48,8 @@ source:
 
 build:
   number: 0
-  # no release archives for these platforms (Windows: to come, it needs a launcher)
+  # no release archive for this platform
   skip:
-    - win
     - ppc64le
   # the bundle is self-contained, with library paths relative to the executable:
   # it is installed as it is
@@ -58,14 +62,24 @@ requirements:
   build:
     # the minimum system versions (the defaults, glibc 2.17 and macOS 11.0, cover the binaries)
     - ${{ stdlib("c") }}
+    # the launcher of packmol.exe (see bld.bat)
+    - if: win
+      then: ${{ compiler('c') }}
 
 tests:
   - files:
       recipe:
-        - test.sh
+        - test/
     script:
       - packmol --version
-      - bash test.sh
+      - cd test
+      # the input from the standard input, as with the Fortran Packmol, and as an argument
+      - packmol < box.inp
+      - packmol box.inp
+      # 100 waters: 300 atoms
+      - if: unix
+        then: test "$(head -1 box.xyz | tr -d ' ')" = "300"
+        else: findstr /r /c:"^ *300 *$" box.xyz
 
 about:
   license: MIT
