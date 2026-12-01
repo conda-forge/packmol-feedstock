@@ -1,47 +1,101 @@
 schema_version: 1
 
 context:
-  version: "21.2.1"
-  sha256: 6b8275be64e425fd578e7606ac22bb586108bc6b5c17d417873bd108928f830f
+  version: "100.2.0"
+  # the Julia version of the release archives (lib/libjulia.so.<julia_version>)
+  julia_version: "1.13.2"
 
 package:
   name: packmol
   version: ${{ version }}
 
+# From version 100, Packmol is Packmol.jl (https://github.com/m3g/Packmol.jl), which succeeds
+# the Fortran Packmol (21.x). This recipe repackages the release archives of Packmol.jl: the
+# executable compiled by `juliac --trim`, with the Julia runtime libraries it needs.
 source:
-  url: https://github.com/m3g/packmol/archive/v${{ version }}.tar.gz
-  sha256: ${{ sha256 }}
-  patches:
-    - patches/0000-use-packmol-from-path.patch
-    - patches/0001-update-cmake-min-version.patch
+  - if: linux and x86_64
+    then:
+      url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-linux-x86_64.tar.gz
+      sha256: 80695f36cf684fa3353f9a633473c29a0baf40cf1023f6f1c77b26030e2ed37e
+      target_directory: bundle
+  - if: linux and aarch64
+    then:
+      url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-linux-aarch64.tar.gz
+      sha256: 0ee4bde365714124b18ae1879515812e191256f60e0492f36d5fc92cedd1b12b
+      target_directory: bundle
+  - if: osx and x86_64
+    then:
+      url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-macos-x86_64.tar.gz
+      sha256: 3f9b1f134f563f8e6d81a454345a9ab70a86e64398dea2d66ce12c75f55fdb43
+      target_directory: bundle
+  - if: osx and arm64
+    then:
+      url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-macos-arm64.tar.gz
+      sha256: 2c1e1b21ffc6ab22773af5b30da274dad3e2c40b1d5ac244ac3742de8ca73060
+      target_directory: bundle
+  - if: win
+    then:
+      url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-windows-x86_64.zip
+      sha256: 368b2682924e399aa42d18976e285bff5fad284458a7001807f74fc7ca92247d
+      target_directory: bundle
+  # the licenses of the bundled Julia runtime and of its libraries
+  - url: https://raw.githubusercontent.com/JuliaLang/julia/v${{ julia_version }}/LICENSE.md
+    sha256: 590d71f5c9696d9a93bdace9183cde676a617e841e0862f3b59f8c9f428cfe82
+    file_name: JULIA_LICENSE.md
+  - url: https://raw.githubusercontent.com/JuliaLang/julia/v${{ julia_version }}/THIRDPARTY.md
+    sha256: 7028c525d1a25e31c6c684ade567b3f6f1e408636c65c2d787fc8304e69df777
+    file_name: JULIA_THIRDPARTY.md
 
 build:
   number: 0
-  skip: win
+  # no release archive for this platform
+  skip:
+    - ppc64le
+  # the bundle is self-contained, with library paths relative to the executable:
+  # it is installed as it is
+  dynamic_linking:
+    binary_relocation: false
+  prefix_detection:
+    ignore_binary_files: true
 
 requirements:
   build:
-    - ${{ compiler('c') }}
+    # the minimum system versions (the defaults, glibc 2.17 and macOS 11.0, cover the binaries)
     - ${{ stdlib("c") }}
-    - ${{ compiler('fortran') }}
-    - ${{ stdlib("c") }}
-    - cmake
-    - make
+    # the launcher of packmol.exe (see build.bat)
+    - if: win
+      then: ${{ compiler('c') }}
 
 tests:
   - files:
       recipe:
-        - test.sh
+        - test/
     script:
-      - which packmol
-      - if: not ppc64le
-        then: bash test.sh
+      - packmol --version
+      - cd test
+      # the input from the standard input, as with the Fortran Packmol, and as an argument
+      - packmol < box.inp
+      - packmol box.inp
+      # 100 waters: 300 atoms
+      - if: unix
+        then: test "$(head -1 box.xyz | tr -d ' ')" = "300"
+        else: findstr /r /c:"^ *300" box.xyz
 
 about:
   license: MIT
-  license_file: LICENSE
+  license_file:
+    - bundle/LICENSE
+    - JULIA_LICENSE.md
+    - JULIA_THIRDPARTY.md
   summary: Packing Optimization for Molecular Dynamics Simulations
-  homepage: http://m3g.iqm.unicamp.br/packmol
+  description: |
+    Packmol creates initial configurations for molecular dynamics simulations by packing
+    molecules in regions of space. From version 100 it is Packmol.jl, compiled to a
+    standalone executable; the input files of the Fortran Packmol (21.x) run unchanged
+    in most cases.
+  homepage: https://m3g.github.io/Packmol.jl
+  repository: https://github.com/m3g/Packmol.jl
+  documentation: https://m3g.github.io/Packmol.jl/stable/
 
 extra:
   recipe-maintainers:
