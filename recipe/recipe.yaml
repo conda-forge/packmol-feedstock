@@ -55,9 +55,9 @@ build:
     ignore_binary_files: true
 
 requirements:
-  run_constraints:
-    - if: osx
-      then: __osx >=10.14
+  build:
+    # sets the minimum system versions of the binaries (see conda_build_config.yaml)
+    - ${{ stdlib("c") }}
 
 tests:
   - files:
