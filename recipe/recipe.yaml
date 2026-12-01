@@ -62,7 +62,7 @@ requirements:
   build:
     # the minimum system versions (the defaults, glibc 2.17 and macOS 11.0, cover the binaries)
     - ${{ stdlib("c") }}
-    # the launcher of packmol.exe (see bld.bat)
+    # the launcher of packmol.exe (see build.bat)
     - if: win
       then: ${{ compiler('c') }}
 
