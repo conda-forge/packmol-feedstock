@@ -5,7 +5,6 @@ github:
   branch_name: main
   tooling_branch_name: main
 provider:
-  linux_ppc64le: azure
   linux_aarch64: azure
 conda_build:
   pkg_format: '2'

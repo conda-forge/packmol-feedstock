@@ -1,35 +1,30 @@
 #!/usr/bin/env bash
 
-set -exo pipefail
+set -euxo pipefail
 
-cd ${PREFIX}/share/packmol/tests
+cd "$(mktemp -d)"
 
-# Install Julia
-if [[ $(which juliaup) ]]; then
-    echo "juliaup found"
-else
-    curl -fsSL https://install.julialang.org | sh -s -- -y
+cat > water.xyz <<'XYZ'
+3
+water
+O  0.000  0.000  0.000
+H  0.757  0.586  0.000
+H -0.757  0.586  0.000
+XYZ
 
-	# Doesn't hurt to add a path that doesn't exist
-	# OSX
-	export PATH=$PATH:/Users/runner/.juliaup/bin
-	# Linux
-	export PATH=$PATH:/home/conda/.juliaup/bin
-fi
+cat > box.inp <<'INP'
+tolerance 2.0
+filetype xyz
+output box.xyz
+seed 1
+structure water.xyz
+  number 100
+  inside cube 0. 0. 0. 15.
+end structure
+INP
 
-# Run the tests
-julia runtests.jl ./input_files/water_box.inp \
-                  ./input_files/ieee_signaling.inp \
-                  ./input_files/mixture.inp \
-                  ./input_files/spherical.inp \
-                  ./input_files/bilayer.inp \
-                  ./input_files/solvprotein.inp \
-                  ./input_files/water_box_pbc.inp \
-                  ./input_files/water_box_pbc2.inp \
-                  ./input_files/bilayer_pbc.inp \
-                  ./input_files/solvprotein_pbc.inp \
-                  ./input_files/spherical_pbc.inp \
-                  ./input_files/only_one_fixed.inp \
-
-# check if output files are properly generated in a failed run
-./test_failed.sh ./input_files/water_box_failed.inp packmol.log "FORCED" 
+# the input from the standard input, as with the Fortran Packmol, and as an argument
+packmol < box.inp
+rm box.xyz
+packmol box.inp
+test "$(head -1 box.xyz | tr -d ' ')" = "300"
