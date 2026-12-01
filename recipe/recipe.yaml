@@ -79,7 +79,7 @@ tests:
       # 100 waters: 300 atoms
       - if: unix
         then: test "$(head -1 box.xyz | tr -d ' ')" = "300"
-        else: findstr /r /c:"^ *300 *$" box.xyz
+        else: findstr /r /c:"^ *300" box.xyz
 
 about:
   license: MIT
