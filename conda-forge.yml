@@ -11,3 +11,13 @@ conda_build:
 test: native_and_emulated
 conda_install_tool: pixi
 conda_build_tool: rattler-build
+bot:
+  # merge the version updates when their CI passes
+  automerge: true
+  version_updates:
+    # only release tags vX.Y.Z (not the docs-only tags vX.Y.Z+docsN, nor `dev`)
+    allowed_tag_globs:
+      - "v[0-9][0-9][0-9].[0-9].[0-9]"
+      - "v[0-9][0-9][0-9].[0-9].[0-9][0-9]"
+      - "v[0-9][0-9][0-9].[0-9][0-9].[0-9]"
+      - "v[0-9][0-9][0-9].[0-9][0-9].[0-9][0-9]"
