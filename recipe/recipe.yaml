@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "100.2.0"
+  version: "100.3.0"
   # the Julia version of the release archives (lib/libjulia.so.<julia_version>)
   julia_version: "1.13.2"
 
@@ -16,27 +16,27 @@ source:
   - if: linux and x86_64
     then:
       url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-linux-x86_64.tar.gz
-      sha256: 80695f36cf684fa3353f9a633473c29a0baf40cf1023f6f1c77b26030e2ed37e
+      sha256: 265ea2a33a7f0eebdb3570cc90b657cb6dd6966429b7878746d38c1b88f7142b
       target_directory: bundle
   - if: linux and aarch64
     then:
       url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-linux-aarch64.tar.gz
-      sha256: 0ee4bde365714124b18ae1879515812e191256f60e0492f36d5fc92cedd1b12b
+      sha256: 4070e11ccfc78490d209d0394566a740cfa58a7f9f23083d6fd837462290abb0
       target_directory: bundle
   - if: osx and x86_64
     then:
       url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-macos-x86_64.tar.gz
-      sha256: 3f9b1f134f563f8e6d81a454345a9ab70a86e64398dea2d66ce12c75f55fdb43
+      sha256: ee037a2ffde6232e0cda5d6dd3fbcba2cb6a92844eb51021f8a101ce1ec7b00f
       target_directory: bundle
   - if: osx and arm64
     then:
       url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-macos-arm64.tar.gz
-      sha256: 2c1e1b21ffc6ab22773af5b30da274dad3e2c40b1d5ac244ac3742de8ca73060
+      sha256: bbd9627e00071fe618799b2a030c22eb9fc44433788827b3691858498bd04986
       target_directory: bundle
   - if: win
     then:
       url: https://github.com/m3g/Packmol.jl/releases/download/v${{ version }}/packmol-${{ version }}-windows-x86_64.zip
-      sha256: 368b2682924e399aa42d18976e285bff5fad284458a7001807f74fc7ca92247d
+      sha256: 31c1cb4c969f01d8f6f8c3dedd9723fed85f794fb638448264f4320f8a28301e
       target_directory: bundle
   # the licenses of the bundled Julia runtime and of its libraries
   - url: https://raw.githubusercontent.com/JuliaLang/julia/v${{ julia_version }}/LICENSE.md
